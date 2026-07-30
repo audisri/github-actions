@@ -1,0 +1,28 @@
+name: build and deploy
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+jobs:
+  CLONE:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout scm
+        uses: actions/checkout@v4
+  CONFIGURE:
+    runs-on: ubuntu-latest
+    steps:
+      - name: aws configure
+        uses: aws-actions/configure-aws-actions@v4
+        with:
+          AWS_ACCESS_KEY_ID: ${{AWS_ACCESS_KEY}}
+          AWS_SECRET_KEY: ${{AWS_SECRET_KEY}}
+  BUILD:
+    runs-on: ubuntu-latest
+    steps:
+      - name: building static website
+        if: github.ref_name=='feature' && github.actor=='ashishaluwala-25' || github.actor=='vasanth'
+        run: aws s3 sync ecomm-2.0 s3://static-ecommerce-website
+      
+      
